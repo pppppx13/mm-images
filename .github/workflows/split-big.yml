@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: "切分前几个大文件：先选 1，试通后选 90"
+        description: "切分前几个大文件：直接选 90；第 1 个失败会马上停"
         type: choice
         options: ["1", "90"]
-        default: "1"
+        default: "90"
 permissions:
   contents: read
   packages: write
@@ -124,7 +124,7 @@ jobs:
           J=[l.split() for l in open('big.txt') if l.strip()][:n]; tok=[None,0]; lk=threading.Lock()
           IM='application/vnd.oci.image.manifest.v1+json'
           class NR(U.HTTPRedirectHandler):
-              def redirect_request(s,q,f,c,m,h,n): return U.Request(n,headers={k:v for k,v in q.header_items() if k.lower()!='authorization'})
+              def redirect_request(s,q,f,c,m,h,n): return U.Request(n,headers={k:v for k,v in q.header_items() if k.lower() not in ('authorization','host')})
           O=U.build_opener(NR)
           def bearer():
               with lk:
@@ -134,12 +134,13 @@ jobs:
                   return tok[0]
           def call(m,u,data=None,h={}):
               u=Q.urljoin(B,u); r=U.Request(u,data=data,method=m,headers=dict(h,Authorization='Bearer '+bearer()))
-              with O.open(r,timeout=300) as x: return x.status,x.headers,x.read()
+              with O.open(r,timeout=120) as x: return x.status,x.headers,x.read()
           def retry(f):
-              for k in range(6):
+              for k in range(5):
                   try: return f()
                   except Exception as e:
-                      if k==5: raise
+                      print('retry',k+1,repr(e)[:200],flush=True)
+                      if k==4: raise
                       time.sleep(5*2**k)
           def exists(p,h={}):
               try: call('HEAD',p,h=h); return True
@@ -169,8 +170,9 @@ jobs:
                   if H.hexdigest()!=d: raise IOError('sha256 mismatch')
                   c=b'{}'; m=json.dumps(dict(schemaVersion=2,mediaType=IM,config=dict(mediaType='application/vnd.oci.image.config.v1+json',digest=put(c),size=2),layers=L,annotations={'whole':d,'org.opencontainers.image.source':'https://github.com/'+os.environ.get('REPO','')})).encode()
                   retry(lambda:call('PUT','/v2/%s/manifests/%s'%(R,tag),m,{'Content-Type':IM})); print('OK',tag,len(L),'parts',flush=True); return True
-              except Exception as e: print('FAIL',tag,repr(e)[:200],flush=True); return False
+              except Exception as e: print('FAIL',tag,repr(e)[:200],flush=True); print('::error::%s %s'%(tag,repr(e)[:300]),flush=True); return False
           r=[one(J[0])]
+          if not r[0]: sys.exit('first one failed, stop')
           with P(4) as p: r+=list(p.map(one,J[1:]))
           s='完成 %d / %d'%(sum(r),len(J)); print(s)
           if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8').write(s+'\n')
