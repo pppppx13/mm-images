@@ -1,0 +1,179 @@
+name: split-big
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "切分前几个大文件：先选 1，试通后选 90"
+        type: choice
+        options: ["1", "90"]
+        default: "1"
+permissions:
+  contents: read
+  packages: write
+concurrency: split-big
+jobs:
+  split:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: split
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+          COUNT: ${{ inputs.count }}
+        shell: bash
+        run: |
+          cat > big.txt <<'LIST'
+          3c6415b7744065041ce7b773d22ee1d4a3b241381b8c4aedf3ed00a517085b25 362373323
+          3473bbe3abab82cabdfb2831834bd5127a91ef103f52206742b5864def55f8d5 244342400
+          1680b2f3f6a419979744db85ac493049900a627cec0ae599fddeb250a6f0e758 147170865
+          1374b7a8d71a06153cf97e5ddf7a882ec82fd750eec48bb68febbc41431efc78 970994036
+          56b65c265241064f7480ec462f825140a751071475de6828c55942bc26cb6dcd 140637245
+          6ac5c7b90d4f2e751fa452e7b8a8f0bb962e92b71b51f9747d40ab22a6358b36 1306052730
+          cdf13a09dbea6436c124396ab082b1f66a92265c071f07551342165d5d9227d6 528964891
+          9b0e1a8914806214104fd7d4031e5f965e7c07b467204f62275197f6f33b3659 521015877
+          1f75b4fa99b3355cb6bdd9bac383c7b5db62b4500c1a2e5c87c65e49b4fc7420 147167749
+          cecb5dcc305ec679ae1d2943e8d33fdcf111bcc0fbbce585bdb2c123a427ed1f 373215078
+          1db80e750949ec97271789ff8b05074c1569d639596bb0c78e58f5de5f45cc1c 441134413
+          58120dd2a4bf8a76d99e150d9a2e3bd30444fc54bc60fcb17fbd9fb467285ff2 167950769
+          c1471de54ca90ae7307a48800c1cb8b893fe62f40d1acb462f70e468d61a64db 185806128
+          ddaf405e3dea4c4853975194fb2d0ec6bfc2cca3d94d58b69cbc9f7c1a49653a 153055235
+          8c61fae10a35803946d08fe8cf1a2bc0c40d609cb017966c58832f97d0e77983 193415611
+          bec185c7ec78d200937641a1729d209c8d9019eab336014c77533b55646e3336 197065279
+          2e9e50a08372615b70d4743e5bc6518400125aa6a1f30693c10ec8e80360e349 197090402
+          adda8ec3df82cd16bb2619057d97158e40aedcd682978db8f28cb72b6bfbc4f0 286074158
+          628fc4afbbfce7f79fe7132e78434adf2bb0155a921f8a3cc0fd44124c92111b 145157288
+          f105e0da3faf5d52cc6d11842a2e63e60fb35e3ad2a1a0ea78f3fc3ea5f6ce9e 194258337
+          7ccb6f93d91bb5e109c2af56b21babf2090ec54cb94bbf3f9b5a1a53fa62c9e5 214066766
+          982605a794f38721477bf33f5cfbf90f0c1d109926fb27b6a91cc341345afb7c 215744926
+          ee6d6472b8070c6aa03c3de1318963db45e2c1ad24207f046def68b882469916 285306658
+          6dc3f0b4a421e8b252cfe36979f172dc0162cc55965c155be90c1fcb658a57d2 451227359
+          3f8ee75aa1436101e1fc874f02e321de47f0f958e9411bebb3426b5d86fa5dd9 453603460
+          90087dbc65c354c384d4ba6cf54fdfe73b963038ef66a7bf63890323cd9643ce 164305722
+          47411ecdfd992711378e03503e979045d4567e657dc7105a0a76ffc1bb6b3e1a 164415157
+          f3536c47f3b1004cb6d34b989d51ce8d16e89410b704d90cc74cd2358cc5d9a4 164414711
+          a8634d7bda92da5195c6cb399adbbfbf6a8577f39cc76af84112cf849c2e5ea3 166827306
+          d9ee33f5bd7f068dd29a132ae23e91e19d84a1492d2eef5b3a580a8bb55fc91b 168119141
+          0fb4d9035317f724737dcf021933ce1981b679d7b5bbd7cd4e2c34550a822417 193497454
+          efeb99aa801e51ce2fbbfc89ec58a30660b21cb7988aed66c02d215a28fe6b77 184775156
+          8b250bb7e62f27a1ee5f4efa34e8e9240c1294ac138efa5775d51f6fd27d7aea 192560410
+          3500bbf55b2d2bf9c34b8fc37417951a2ce8e7b8b33b751740e80cd7329f028f 222929772
+          8ca2beac496d2eebd2a140e11def29f00104f63588cf72203a5230ba6d3c7d30 204561129
+          a3d80fd6b3b8a3154ce7f2bba48f9416046db06296932f0f542c64bfbd95817a 144694065
+          ff0cc961ba00a13880e3d0d88c88717911d40df670989505dc3cda8d19631380 198879362
+          331edea60ef26a0b50fb59dea75e19b22a2ea455aff9a9bbcdd8fad189b3bd35 198908477
+          36122a327950a01cbecb6702c33f89e0e0cd062321ed7728fc9b9568ba5baa59 198835222
+          fd3358a1da993670969bf9e35a0ad33fc7019759f3fdc0c0e96de662f1f4412d 198934876
+          86fe92cd66031723397a0b896d7e01cf54fc4eac26e90d33a86c775ac67e9fcc 362009401
+          722cf71e2ddd32b7a8f19fb8d197ca73bab8abe7c0d15a0f6369e4ea197df3c1 182317514
+          c6dd7e175109c495f115513a4494651a69941243a78dd6131a95b818e06c94b7 219680461
+          1e0c0567bc6b7339436729699a90bac95b3f684c88218b82dccbaf2b2cdda792 305766740
+          66f286eb6176639edca1fc78689c121f6828a7e2c10c6050f5b3be273d29b74f 203932816
+          704c1eaa94e7baf0639cf19af9755030095654da252bdcc131f6bdeec65b1d35 210145857
+          4eaf9b472e80362eafe989dded2ae5a1d2c2f6cf688ba1eed896592cce495015 209799337
+          69fbbc328fcbe4af8f70564d0aaf1da22305ffa9b0aa2dd33eaad79c3ba42d1a 207932674
+          52ea39c00e4f039bc322b16fa25874cdb106f6d2a630c84881e96c8138806928 292769427
+          3cbaa6140ab730b26bc2309f879ef867bdc8abdb191209cbccf3e6d25db1d558 193578707
+          b1ea1779ab3c79f83a5a99ecb1a4049263e0755f01cc91926b2db50081fed0a4 193563538
+          6e4c4fd10daff2e85a0a47ff028112f07c0608dad9e87020b90396b1f3498ebe 1083575792
+          87eef049409fae77256e369a6b510e6c80e228e39c2ed4aef9de88a1839beccc 1083252772
+          125d7c90dfd17adbcd9a06217d91a32a1c4a5c9fca9fdf105e974e1fda1c101b 1075723996
+          ef8b7772fc654f2578910ae2a3344b342028586a25202ee0a5b2509d2a22874a 1083289779
+          0103f7004e1e1b69aeb5afb57fddcad99125d589f5fb80b9d73a371d0a2a76ca 1306168955
+          eb4b68a440991cab3b42e116512552778ef2be425486b9810709cb9ad3c5a421 528941151
+          53df5ff283de6afab6755b97b9fb26f8fa195251eb1b293e0cf61c3c15e52ca3 500343522
+          5f5745fbbc7dc2e06f7cf51023c71c48ab5748b11aaa0f75832b824b65155db5 523774820
+          2d45482074919da9ebcb06f68eaff4a75178e587903b02573f0ff984e10078d9 527284090
+          c0b6d6081cce793b7b4d2f72111715f310877cc2894aedc3674e48323b40882e 558073562
+          a2c7af4e2ba7e4a9a409ad862cd59c5113f156abb6511797a0cd93ab9d841ff5 852263375
+          b987ef5e31b519e3a0011e3347d8b1f573c2160907ef0599d5cecb8928b1a5e4 817012434
+          11548db888f7114c47e714a6b5bf11adadfa054e8c479e954830af0e08fdb338 801740929
+          7347686066285b20ebc7a7ad33078d0750677ff42678463fa4e8cb5619a24af8 155293886
+          99a3af57b633c5277724c0b5aa1ccdeb0583f5ad734cab1a1c95fd15b006df0d 234916568
+          cd15326e5d1b8f6400835ec3689123e2a637428bd36d21129f76fec4460751d6 280357403
+          0c7ebaf52974ffa9b09e989b6b986f6eb9a8a8865bf18d1b9b07b9080788606c 148555158
+          98ee3efd832a556c71591ef7322b63af897319fcca2163cccfc7ce6ac1b5007e 263066941
+          c2366866acaaa3478377d5382c2badd57c6534b05cf51161460c9177b84e7db6 308511273
+          5ddc7913c4eb3f4474b98dd75a948402c23c44f80d8dcc2784b58e1164c6ad0b 141716859
+          b1d4ab3355ca355830174104a6ae3955abc64b52b706b312659fc27bd6a25877 280344733
+          668a85e53a109beff16e4109d9532b6eaaf44acd27d81ff41cdfeac1cc091831 198900699
+          72e8289c59539a0f84e315283746607e996f509e825e20c39712103fac728eda 894999354
+          ccb9173d5f06434b4d5b8681f91061736143eb121f88127a5f998dedc532f429 971039205
+          b922b57e9dedb8a95957a31786646e5791aa773263c4c9fc95d20b5669711fad 971004431
+          912563b8bc839fcee6bc6bdf11d93a54197ea80184fe5768033d456a445bd374 970988702
+          44b83f2b75406fdf931d54f12d01db8772dbe2b9b9569df47397ebd733d60c24 1081650080
+          e2b2e89ce5fc7647efd3301cb7fa90c122ca6b282d67ad3e4046175361a5cfd0 966652808
+          f121c09a78d1348c7d02b010dcd344cdef19750c39d0cb902dd78a404c20c62c 145071579
+          fcd62498a2edf89221d930678342284308b5f3501c51cc2c2a30daa8cd216cbd 2246438223
+          158bd8d5bf46265bfead78057e7f425ef92911cc14386930b69e478f194289dd 476520305
+          3222d7432bf1706f5c28c492cba95987e689ccfa27d397ff023c47200d83ef80 483216647
+          fddce369d72186a665fa12fd34a58e1fb1ca15af89f1c1a2bb8d47881a4c34f9 523105623
+          10f5f7bee1213c83a404c0a41e4230c88d7b424744b1dd196940f1f15c418741 523779350
+          bbb94e8d5bb949225e85a3ea97488812e219bcead05ecad314a8fe1b7840175d 526005571
+          1f3248c64624da346955957e52f6369bb86e5b5aa2a5c4152d1ec122349c81b0 518762701
+          55a2364e1cd0191935bca77fce82b8b5224dda6188fdfda5b8339d5c0c35fb4b 530112566
+          7e9f5351d079a1519d57655f91ed45174ae0ac3d01568bae7bced2ca3a402877 530114070
+          af8d46cf02b90fe228371ed1d0b4428bf3f9d5ceadbbad1dddd04e7b45a0b1c8 373268234
+          LIST
+          cat > split.py <<'PY'
+          import sys,os,json,time,hashlib,base64,threading,urllib.request as U,urllib.error,urllib.parse as Q
+          from concurrent.futures import ThreadPoolExecutor as P
+          B=os.environ.get('REG','https://ghcr.io'); R=os.environ['OWNER'].lower()+'/mm'; PS=int(os.environ.get('PART',64<<20)); n=int(os.environ['COUNT'])
+          J=[l.split() for l in open('big.txt') if l.strip()][:n]; tok=[None,0]; lk=threading.Lock()
+          IM='application/vnd.oci.image.manifest.v1+json'
+          class NR(U.HTTPRedirectHandler):
+              def redirect_request(s,q,f,c,m,h,n): return U.Request(n,headers={k:v for k,v in q.header_items() if k.lower()!='authorization'})
+          O=U.build_opener(NR)
+          def bearer():
+              with lk:
+                  if time.time()-tok[1]>200:
+                      a=base64.b64encode((os.environ['ACTOR']+':'+os.environ['TOKEN']).encode()).decode()
+                      j=json.load(O.open(U.Request(B+'/token?service=ghcr.io&scope=repository:%s:pull,push'%R,headers={'Authorization':'Basic '+a}),timeout=60)); tok[:]=[j['token'],time.time()]
+                  return tok[0]
+          def call(m,u,data=None,h={}):
+              u=Q.urljoin(B,u); r=U.Request(u,data=data,method=m,headers=dict(h,Authorization='Bearer '+bearer()))
+              with O.open(r,timeout=300) as x: return x.status,x.headers,x.read()
+          def retry(f):
+              for k in range(6):
+                  try: return f()
+                  except Exception as e:
+                      if k==5: raise
+                      time.sleep(5*2**k)
+          def exists(p,h={}):
+              try: call('HEAD',p,h=h); return True
+              except urllib.error.HTTPError as e:
+                  if e.code==404: return False
+                  raise
+          def put(b):
+              d='sha256:'+hashlib.sha256(b).hexdigest()
+              def f():
+                  if exists('/v2/%s/blobs/%s'%(R,d)): return
+                  l=Q.urljoin(B,call('POST','/v2/%s/blobs/uploads/'%R,b'')[1]['Location'])
+                  call('PUT',l+('&' if '?' in l else '?')+'digest='+Q.quote(d),b,{'Content-Type':'application/octet-stream'})
+              retry(f); return d
+          def one(j):
+              d,size=j[0],int(j[1]); tag='parts-'+d[:16]
+              try:
+                  if retry(lambda:exists('/v2/%s/manifests/%s'%(R,tag),{'Accept':IM})): print('SKIP',tag,flush=True); return True
+                  H=hashlib.sha256(); L=[]
+                  for a in range(0,size,PS):
+                      e=min(size,a+PS)-1
+                      def g():
+                          s,_,b=call('GET','/v2/%s/blobs/sha256:%s'%(R,d),h={'Range':'bytes=%d-%d'%(a,e)})
+                          if s!=206 and not (a==0 and e==size-1): raise IOError('status %d'%s)
+                          if len(b)!=e-a+1: raise IOError('short')
+                          return b
+                      b=retry(g); H.update(b); L.append(dict(mediaType='application/vnd.oci.image.layer.v1.tar+gzip',digest=put(b),size=len(b)))
+                  if H.hexdigest()!=d: raise IOError('sha256 mismatch')
+                  c=b'{}'; m=json.dumps(dict(schemaVersion=2,mediaType=IM,config=dict(mediaType='application/vnd.oci.image.config.v1+json',digest=put(c),size=2),layers=L,annotations={'whole':d,'org.opencontainers.image.source':'https://github.com/'+os.environ.get('REPO','')})).encode()
+                  retry(lambda:call('PUT','/v2/%s/manifests/%s'%(R,tag),m,{'Content-Type':IM})); print('OK',tag,len(L),'parts',flush=True); return True
+              except Exception as e: print('FAIL',tag,repr(e)[:200],flush=True); return False
+          r=[one(J[0])]
+          with P(4) as p: r+=list(p.map(one,J[1:]))
+          s='完成 %d / %d'%(sum(r),len(J)); print(s)
+          if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8').write(s+'\n')
+          sys.exit(not all(r))
+          PY
+          python3 split.py
