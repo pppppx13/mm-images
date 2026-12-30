@@ -1,0 +1,255 @@
+name: copy-images
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "转存前几个镜像：先选 1，试通后再选 40"
+        type: choice
+        options: ["1", "40", "206"]
+        default: "1"
+permissions:
+  contents: read
+  packages: write
+concurrency: copy-images
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: copy
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          COUNT: ${{ inputs.count }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          export DEST="ghcr.io/${OWNER,,}/mm"
+          skopeo --version
+          printf '%s' "$TOKEN" | skopeo login ghcr.io -u "$ACTOR" --password-stdin
+          cat > list.txt <<'LIST'
+          prismjs_1776_prism-2029
+          bpmn-io_1776_bpmn-js-1192
+          bpmn-io_1776_bpmn-js-1198
+          bpmn-io_1776_bpmn-js-1221
+          bpmn-io_1776_bpmn-js-1570
+          bpmn-io_1776_bpmn-js-1623
+          bpmn-io_1776_bpmn-js-1636
+          bpmn-io_1776_bpmn-js-1638
+          bpmn-io_1776_bpmn-js-1720
+          bpmn-io_1776_bpmn-js-1928
+          bpmn-io_1776_bpmn-js-2024
+          carbon-design-system_1776_carbon-12384
+          carbon-design-system_1776_carbon-13364
+          carbon-design-system_1776_carbon-3347
+          carbon-design-system_1776_carbon-6675
+          eslint_1776_eslint-8850
+          eslint_1776_eslint-9348
+          grommet_1776_grommet-6438
+          highlightjs_1776_highlight.js-2972
+          highlightjs_1776_highlight.js-3018
+          highlightjs_1776_highlight.js-3154
+          highlightjs_1776_highlight.js-3212
+          highlightjs_1776_highlight.js-3278
+          highlightjs_1776_highlight.js-3367
+          highlightjs_1776_highlight.js-3559
+          googlechrome_1776_lighthouse-15092
+          googlechrome_1776_lighthouse-1916
+          googlechrome_1776_lighthouse-2610
+          googlechrome_1776_lighthouse-9151
+          alibaba-fusion_1776_next-1063
+          alibaba-fusion_1776_next-1067
+          alibaba-fusion_1776_next-94
+          prettier_1776_prettier-14961
+          prettier_1776_prettier-16347
+          prettier_1776_prettier-4115
+          prismjs_1776_prism-2182
+          prismjs_1776_prism-2295
+          prismjs_1776_prism-2649
+          prismjs_1776_prism-2713
+          prismjs_1776_prism-3438
+          googlechrome_1776_lighthouse-10295
+          googlechrome_1776_lighthouse-11489
+          googlechrome_1776_lighthouse-12970
+          googlechrome_1776_lighthouse-13185
+          googlechrome_1776_lighthouse-14587
+          googlechrome_1776_lighthouse-14800
+          googlechrome_1776_lighthouse-1617
+          googlechrome_1776_lighthouse-1755
+          googlechrome_1776_lighthouse-1786
+          googlechrome_1776_lighthouse-1895
+          googlechrome_1776_lighthouse-2016
+          googlechrome_1776_lighthouse-3442
+          googlechrome_1776_lighthouse-4036
+          googlechrome_1776_lighthouse-4301
+          googlechrome_1776_lighthouse-5688
+          googlechrome_1776_lighthouse-5925
+          googlechrome_1776_lighthouse-9451
+          prismjs_1776_prism-1500
+          prismjs_1776_prism-1585
+          prismjs_1776_prism-1602
+          prismjs_1776_prism-1747
+          prismjs_1776_prism-1853
+          prismjs_1776_prism-1887
+          prismjs_1776_prism-1895
+          prismjs_1776_prism-1897
+          prismjs_1776_prism-2195
+          prismjs_1776_prism-2686
+          prismjs_1776_prism-2703
+          prismjs_1776_prism-2705
+          prismjs_1776_prism-2754
+          prismjs_1776_prism-2782
+          prismjs_1776_prism-2792
+          prismjs_1776_prism-2841
+          prismjs_1776_prism-2861
+          prismjs_1776_prism-2946
+          prismjs_1776_prism-3001
+          prismjs_1776_prism-3174
+          prismjs_1776_prism-3351
+          prismjs_1776_prism-3355
+          prismjs_1776_prism-3442
+          alibaba-fusion_1776_next-1509
+          alibaba-fusion_1776_next-1586
+          alibaba-fusion_1776_next-1720
+          alibaba-fusion_1776_next-1742
+          alibaba-fusion_1776_next-2131
+          alibaba-fusion_1776_next-2984
+          alibaba-fusion_1776_next-3454
+          alibaba-fusion_1776_next-4021
+          alibaba-fusion_1776_next-4182
+          alibaba-fusion_1776_next-717
+          alibaba-fusion_1776_next-877
+          alibaba-fusion_1776_next-895
+          bpmn-io_1776_bpmn-js-1080
+          bpmn-io_1776_bpmn-js-1083
+          bpmn-io_1776_bpmn-js-1085
+          bpmn-io_1776_bpmn-js-1092
+          bpmn-io_1776_bpmn-js-1119
+          bpmn-io_1776_bpmn-js-1143
+          bpmn-io_1776_bpmn-js-1151
+          bpmn-io_1776_bpmn-js-1172
+          bpmn-io_1776_bpmn-js-1174
+          bpmn-io_1776_bpmn-js-1179
+          bpmn-io_1776_bpmn-js-1196
+          bpmn-io_1776_bpmn-js-1200
+          bpmn-io_1776_bpmn-js-1206
+          bpmn-io_1776_bpmn-js-1236
+          bpmn-io_1776_bpmn-js-1238
+          bpmn-io_1776_bpmn-js-1256
+          bpmn-io_1776_bpmn-js-1299
+          bpmn-io_1776_bpmn-js-1330
+          bpmn-io_1776_bpmn-js-1337
+          bpmn-io_1776_bpmn-js-1348
+          bpmn-io_1776_bpmn-js-1434
+          bpmn-io_1776_bpmn-js-1438
+          bpmn-io_1776_bpmn-js-1442
+          bpmn-io_1776_bpmn-js-1542
+          bpmn-io_1776_bpmn-js-1557
+          bpmn-io_1776_bpmn-js-1567
+          bpmn-io_1776_bpmn-js-1578
+          bpmn-io_1776_bpmn-js-1584
+          bpmn-io_1776_bpmn-js-1607
+          bpmn-io_1776_bpmn-js-1610
+          bpmn-io_1776_bpmn-js-1640
+          bpmn-io_1776_bpmn-js-1655
+          bpmn-io_1776_bpmn-js-1659
+          bpmn-io_1776_bpmn-js-1677
+          bpmn-io_1776_bpmn-js-1679
+          bpmn-io_1776_bpmn-js-1719
+          bpmn-io_1776_bpmn-js-1847
+          carbon-design-system_1776_carbon-10599
+          carbon-design-system_1776_carbon-12302
+          carbon-design-system_1776_carbon-12329
+          carbon-design-system_1776_carbon-12410
+          carbon-design-system_1776_carbon-13421
+          carbon-design-system_1776_carbon-3362
+          carbon-design-system_1776_carbon-3859
+          carbon-design-system_1776_carbon-4307
+          carbon-design-system_1776_carbon-4680
+          carbon-design-system_1776_carbon-7270
+          carbon-design-system_1776_carbon-8945
+          carbon-design-system_1776_carbon-9136
+          carbon-design-system_1776_carbon-9402
+          eslint_1776_eslint-11407
+          eslint_1776_eslint-12472
+          eslint_1776_eslint-14033
+          eslint_1776_eslint-14242
+          eslint_1776_eslint-15243
+          eslint_1776_eslint-17618
+          eslint_1776_eslint-8120
+          eslint_1776_eslint-9436
+          grommet_1776_grommet-6227
+          highlightjs_1776_highlight.js-2684
+          highlightjs_1776_highlight.js-2703
+          highlightjs_1776_highlight.js-2704
+          highlightjs_1776_highlight.js-2727
+          highlightjs_1776_highlight.js-2750
+          highlightjs_1776_highlight.js-2765
+          highlightjs_1776_highlight.js-2785
+          highlightjs_1776_highlight.js-2811
+          highlightjs_1776_highlight.js-2897
+          highlightjs_1776_highlight.js-2899
+          highlightjs_1776_highlight.js-2927
+          highlightjs_1776_highlight.js-2932
+          highlightjs_1776_highlight.js-2958
+          highlightjs_1776_highlight.js-2969
+          highlightjs_1776_highlight.js-3000
+          highlightjs_1776_highlight.js-3070
+          highlightjs_1776_highlight.js-3203
+          highlightjs_1776_highlight.js-3207
+          highlightjs_1776_highlight.js-3249
+          highlightjs_1776_highlight.js-3301
+          highlightjs_1776_highlight.js-3312
+          highlightjs_1776_highlight.js-3316
+          highlightjs_1776_highlight.js-3381
+          highlightjs_1776_highlight.js-3411
+          highlightjs_1776_highlight.js-3438
+          highlightjs_1776_highlight.js-3457
+          highlightjs_1776_highlight.js-3516
+          highlightjs_1776_highlight.js-3644
+          prettier_1776_prettier-11884
+          prettier_1776_prettier-12177
+          prettier_1776_prettier-14262
+          prettier_1776_prettier-14688
+          prettier_1776_prettier-4153
+          prettier_1776_prettier-4202
+          prettier_1776_prettier-6319
+          prettier_1776_prettier-8536
+          prettier_1776_prettier-9866
+          alibaba-fusion_1776_next-101
+          alibaba-fusion_1776_next-1807
+          carbon-design-system_1776_carbon-11664
+          carbon-design-system_1776_carbon-12398
+          carbon-design-system_1776_carbon-12402
+          carbon-design-system_1776_carbon-12412
+          carbon-design-system_1776_carbon-12430
+          carbon-design-system_1776_carbon-12435
+          carbon-design-system_1776_carbon-16332
+          carbon-design-system_1776_carbon-3610
+          carbon-design-system_1776_carbon-3824
+          carbon-design-system_1776_carbon-4167
+          carbon-design-system_1776_carbon-4354
+          carbon-design-system_1776_carbon-4430
+          carbon-design-system_1776_carbon-6976
+          grommet_1776_grommet-6282
+          grommet_1776_grommet-6307
+          grommet_1776_grommet-6490
+          LIST
+          head -n "$COUNT" list.txt > todo.txt
+          one() {
+            if skopeo inspect --raw "docker://$DEST:$1" >/dev/null 2>&1; then echo "SKIP $1"; return 0; fi
+            for t in 1 2 3 4; do
+              if timeout 1800 skopeo copy -q --preserve-digests --override-os linux --override-arch amd64 \
+                "docker://docker.io/swebench/sweb.eval.x86_64.$1:latest" "docker://$DEST:$1"; then echo "OK $1"; return 0; fi
+              echo "retry $t $1"; sleep $((t*60))
+            done
+            echo "FAIL $1"
+          }
+          export -f one
+          one "$(head -n 1 todo.txt)" | tee result.txt
+          tail -n +2 todo.txt | xargs -r -P 3 -I{} bash -c 'one "$1"' _ {} | tee -a result.txt
+          ok=$(grep -cE '^(OK|SKIP) ' result.txt); all=$(wc -l < todo.txt)
+          echo "完成 $ok / $all" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep '^FAIL ' result.txt >> "$GITHUB_STEP_SUMMARY" || true
+          [ "$ok" = "$all" ]
